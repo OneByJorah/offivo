@@ -69,11 +69,17 @@ body {
   pointer-events: auto;
   box-shadow: 0 8px 32px rgba(0,0,0,0.3);
 }
-.user-avatar {
+button.user-avatar {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
   transition: transform 150ms ease;
 }
@@ -178,6 +184,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  font-family: inherit;
   font-size: 20px;
   color: rgba(255,255,255,0.55);
   pointer-events: auto;
@@ -318,8 +326,8 @@ body {
   color: rgba(255,255,255,0.5);
 }
 .detail-close {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.1);
@@ -421,8 +429,8 @@ body {
   pointer-events: auto;
 }
 .ctrl-btn {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   background: rgba(15, 15, 22, 0.92);
   border: 1px solid rgba(255,255,255,0.1);
@@ -487,6 +495,167 @@ body {
   text-transform: uppercase;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+button:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 3px;
+}
+
+.standup-btn,
+.chat-btn {
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .header {
+    top: max(8px, env(safe-area-inset-top));
+    width: calc(100% - 24px);
+    padding: 8px 0;
+  }
+  .title {
+    margin-bottom: 8px;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+  }
+  .user-bar {
+    max-width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    border-radius: 18px;
+    scrollbar-width: none;
+  }
+  .user-bar::-webkit-scrollbar,
+  .status-footer::-webkit-scrollbar {
+    display: none;
+  }
+  .user-avatar {
+    flex: 0 0 auto;
+  }
+  .user-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+  .user-name {
+    font-size: 8px;
+  }
+  .notification {
+    top: calc(132px + env(safe-area-inset-top));
+    left: 12px;
+    right: auto;
+    min-width: 0;
+    max-width: min(220px, calc(100vw - 24px));
+    padding: 10px 12px;
+  }
+  .notif-title {
+    font-size: 11px;
+  }
+  .notif-sub {
+    font-size: 10px;
+  }
+  .standup-btn {
+    top: calc(132px + env(safe-area-inset-top));
+    right: 12px;
+    padding: 10px 12px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .right-sidebar {
+    display: none;
+  }
+  .left-sidebar {
+    top: auto;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    left: 12px;
+    flex-direction: row;
+    gap: 6px;
+    transform: none;
+  }
+  .sidebar-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 18px;
+  }
+  .status-footer {
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .status-item {
+    flex: 0 0 auto;
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .chat-btn {
+    display: none;
+  }
+  .controls {
+    right: 12px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .ctrl-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #toast {
+    bottom: calc(124px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+  #detail-panel {
+    width: calc(100vw - 24px);
+    min-width: 0;
+    max-width: 420px;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .detail-stat {
+    padding: 12px 8px;
+  }
+  .detail-stat-value {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .notification,
+  .standup-btn {
+    display: none;
+  }
+  .user-bar {
+    gap: 6px;
+    padding: 7px 10px;
+  }
+  .user-circle {
+    width: 34px;
+    height: 34px;
+  }
+  .user-name {
+    font-size: 7px;
+  }
+  .left-sidebar {
+    left: 8px;
+    gap: 4px;
+  }
+  .controls {
+    right: 8px;
+    gap: 4px;
+  }
+  .status-footer {
+    gap: 16px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
 </style>
 </head>
 <body>
@@ -507,14 +676,14 @@ body {
     <div class="notif-title"><span class="notif-pulse"></span> Gathering in meeting room...</div>
     <div class="notif-sub" id="meetingSub">4/5 attending — Daily standup</div>
   </div>
-  <button class="standup-btn">Standup Board</button>
+  <button class="standup-btn" type="button">Standup Board</button>
 
   <div class="left-sidebar">
-    <div class="sidebar-icon active" data-view="office">🏢</div>
-    <div class="sidebar-icon" data-view="tasks">📋</div>
-    <div class="sidebar-icon" data-view="metrics">📊</div>
-    <div class="sidebar-icon" data-view="settings">⚙️</div>
-    <div class="sidebar-icon" data-view="lock">🔒</div>
+    <button class="sidebar-icon active" type="button" data-view="office" aria-label="Office view">🏢</button>
+    <button class="sidebar-icon" type="button" data-view="tasks" aria-label="Tasks view">📋</button>
+    <button class="sidebar-icon" type="button" data-view="metrics" aria-label="Metrics view">📊</button>
+    <button class="sidebar-icon" type="button" data-view="settings" aria-label="Settings view">⚙️</button>
+    <button class="sidebar-icon" type="button" data-view="lock" aria-label="Lock view">🔒</button>
   </div>
 
   <div class="right-sidebar">
@@ -524,13 +693,13 @@ body {
   </div>
 
   <div class="status-footer" id="statusFooter"></div>
-  <button class="chat-btn">Chat</button>
+  <button class="chat-btn" type="button">Chat</button>
 
   <div class="controls">
-    <button class="ctrl-btn" id="zoomIn">+</button>
-    <button class="ctrl-btn" id="zoomOut">−</button>
-    <button class="ctrl-btn" id="rotateBtn">↻</button>
-    <button class="ctrl-btn active" id="labelsBtn" title="Toggle labels">🏷</button>
+    <button class="ctrl-btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+    <button class="ctrl-btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+    <button class="ctrl-btn" id="rotateBtn" type="button" aria-label="Toggle auto-rotate" aria-pressed="false">↻</button>
+    <button class="ctrl-btn active" id="labelsBtn" type="button" aria-label="Toggle agent labels" aria-pressed="true">🏷</button>
   </div>
 
   <div id="detail-panel">
@@ -540,7 +709,7 @@ body {
         <div class="detail-name" id="detailName"></div>
         <div class="detail-role" id="detailRole"></div>
       </div>
-      <button class="detail-close" id="detailClose">✕</button>
+      <button class="detail-close" id="detailClose" type="button" aria-label="Close agent details">✕</button>
     </div>
     <div class="detail-status" id="detailStatus">
       <span class="detail-status-dot" id="detailStatusDot"></span>
@@ -730,10 +899,12 @@ function init() {
     document.getElementById('rotateBtn').addEventListener('click', () => { 
       autoRotate = !autoRotate; 
       document.getElementById('rotateBtn').classList.toggle('active', autoRotate);
+      document.getElementById('rotateBtn').setAttribute('aria-pressed', String(autoRotate));
     });
     document.getElementById('labelsBtn').addEventListener('click', () => {
       labelsVisible = !labelsVisible;
       document.getElementById('labelsBtn').classList.toggle('active', labelsVisible);
+      document.getElementById('labelsBtn').setAttribute('aria-pressed', String(labelsVisible));
       labels.forEach(l => l.visible = labelsVisible);
     });
     document.getElementById('detailClose').addEventListener('click', closeDetail);
@@ -1627,13 +1798,13 @@ function roundRect(ctx, x, y, width, height, radius) {
 function setupUI() {
   const userBar = document.getElementById('userBar');
   userBar.innerHTML = AGENTS.map(a => `
-    <div class="user-avatar" data-agent="${esc(a.id)}">
+    <button class="user-avatar" type="button" data-agent="${esc(a.id)}" aria-label="${esc(a.name)} details" aria-pressed="false">
       <div class="user-circle" style="background: ${esc(a.color)}22; border-color: ${esc(a.color)}70">
         <span class="user-status-ring" style="border-color: ${esc(a.color)}"></span>
         ${esc(a.emoji)}
       </div>
       <span class="user-name" style="color:${esc(a.color)}">${esc(a.name)}</span>
-    </div>
+    </button>
   `).join('');
 }
 
@@ -1705,13 +1876,18 @@ function selectAgent(agentId) {
   
   // Highlight in user bar
   document.querySelectorAll('.user-avatar').forEach(el => {
-    el.classList.toggle('active', el.dataset.agent === agentId);
+    const active = el.dataset.agent === agentId;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-pressed', String(active));
   });
 }
 
 function closeDetail() {
   document.getElementById('detail-panel').classList.remove('open');
-  document.querySelectorAll('.user-avatar').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.user-avatar').forEach(el => {
+    el.classList.remove('active');
+    el.setAttribute('aria-pressed', 'false');
+  });
   selectedAgent = null;
 }
 
