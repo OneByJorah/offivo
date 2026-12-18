@@ -14,6 +14,8 @@
 </div>
 
 ![Offivo dashboard](docs/screenshots/office.png)
+![Offivo mobile dashboard](docs/screenshots/office-mobile.png)
+![Offivo mobile landing page](docs/screenshots/landing-mobile.png)
 
 Offivo displays agent activity in a 3D office. It can show demo agents, read a local JSON file, poll a Hermes status endpoint, or accept agent updates through a webhook.
 
