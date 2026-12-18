@@ -18,7 +18,9 @@ const RECORD = process.env.RECORD === "1";
 // Edit this list per project: one entry per screen worth showing.
 const PAGES = [
   { name: "landing", path: "/", waitFor: "#bg-canvas" },
-  { name: "office", path: "/office.html", waitFor: "#userBar" },
+  { name: "landing-mobile", path: "/", waitFor: "#bg-canvas", viewport: { width: 390, height: 844 }, fullPage: false },
+  { name: "office", path: "/office.html", waitFor: "#canvas-container canvas" },
+  { name: "office-mobile", path: "/office.html", waitFor: "#canvas-container canvas", viewport: { width: 390, height: 844 } },
 ];
 
 const FORBIDDEN = [
@@ -50,11 +52,38 @@ const context = await browser.newContext({
   ...(RECORD ? { recordVideo: { dir: videoDir, size: { width: 1280, height: 720 } } } : {}),
 });
 
+async function waitForOffice(frame) {
+  await frame.waitForSelector("#canvas-container canvas", { timeout: 15000 });
+  await frame.waitForFunction(() => {
+    const loading = document.getElementById("loading");
+    return loading?.classList.contains("hidden") && getComputedStyle(loading).opacity === "0";
+  }, { timeout: 15000 });
+}
+
 let failed = false;
 for (const p of PAGES) {
   const page = await context.newPage();
+  if (p.viewport) await page.setViewportSize(p.viewport);
   await page.goto(new URL(p.path, BASE).toString(), { waitUntil: "networkidle" });
   if (p.waitFor) await page.waitForSelector(p.waitFor, { timeout: 15000 });
+  if (p.path === "/office.html") {
+    await waitForOffice(page.mainFrame());
+  } else if (p.path === "/") {
+    await page.locator(".scene-frame iframe").scrollIntoViewIfNeeded();
+    const officeFrame = page.frames().find(frame => new URL(frame.url()).pathname === "/office.html");
+    if (!officeFrame) throw new Error("Office iframe did not load");
+    await waitForOffice(officeFrame);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  if (p.viewport) {
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    }));
+    if (dimensions.document > dimensions.viewport) {
+      throw new Error(`${p.name} overflows horizontally: ${dimensions.document}px > ${dimensions.viewport}px`);
+    }
+  }
 
   const text = (await page.evaluate(() => document.body.innerText)) + "\n" + (await page.title());
   const hits = FORBIDDEN.filter((f) => f.re.test(text)).map((f) => f.label);
@@ -66,7 +95,7 @@ for (const p of PAGES) {
   }
 
   const file = path.join(OUT, `${p.name}.png`);
-  await page.screenshot({ path: file, fullPage: true });
+  await page.screenshot({ path: file, fullPage: p.fullPage !== false });
   console.log(`saved ${file}`);
   await page.close();
 }

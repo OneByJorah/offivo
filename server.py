@@ -22,6 +22,7 @@ import http.server
 import json
 import logging
 import os
+import queue
 import socketserver
 import threading
 import time
@@ -140,7 +141,7 @@ def _read_agents_json():
                     return data
                 if isinstance(data, dict) and "agents" in data:
                     return data["agents"]
-    except Exception as e:
+    except (OSError, UnicodeError, json.JSONDecodeError) as e:
         logger.error("Failed to read agents.json: %s", e)
     return None
 
@@ -159,7 +160,7 @@ def _fetch_hermes_agents():
                 return data
             if isinstance(data, dict):
                 return data.get("agents", data.get("results", []))
-    except Exception as e:
+    except (OSError, UnicodeError, json.JSONDecodeError) as e:
         logger.error("Failed to poll Hermes API: %s", e)
     return None
 
@@ -214,7 +215,7 @@ def _broadcast_sse(payload):
         for q in sse_clients:
             try:
                 q.put_nowait(payload)
-            except Exception:
+            except queue.Full:
                 dead.append(q)
         for q in dead:
             if q in sse_clients:
@@ -286,6 +287,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
 
     def do_POST(self):
+        global latest_agents
         parsed = urlparse(self.path)
         if parsed.path == "/webhook/agents":
             try:
@@ -296,7 +298,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     latest_agents = normalized
                 _broadcast_sse(json.dumps({"agents": normalized}))
                 self._send_json({"ok": True, "count": len(normalized)})
-            except Exception as e:
+            except (ValueError, TypeError, AttributeError, UnicodeError) as e:
                 self._send_json({"ok": False, "error": str(e)}, HTTPStatus.BAD_REQUEST)
             return
         self.send_error(HTTPStatus.NOT_FOUND)
@@ -309,7 +311,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def _handle_sse(self):
-        import queue
         q = queue.Queue()
         with sse_lock:
             sse_clients.append(q)
@@ -323,12 +324,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             # Send current state immediately
             with state_lock:
                 snapshot = json.dumps({"agents": list(latest_agents)})
-            self.wfile.write(f"data: {snapshot}\n\n".encode("utf-8"))
+            self.wfile.write(f"data: {snapshot}\n\n".encode())
             self.wfile.flush()
             while True:
                 try:
                     payload = q.get(timeout=30)
-                    self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
+                    self.wfile.write(f"data: {payload}\n\n".encode())
                     self.wfile.flush()
                 except queue.Empty:
                     self.wfile.write(b": keep-alive\n\n")

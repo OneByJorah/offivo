@@ -22,10 +22,10 @@ jobs:
           pip install ruff pytest
 
       - name: Lint
-        run: ruff check server.py || true
+        run: ruff check server.py
 
       - name: Test
-        run: pytest || true
+        run: pytest
 
       - name: Smoke import
         run: python -c "import server; print('import ok')"

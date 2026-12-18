@@ -324,7 +324,24 @@ footer a:hover { color: #a78bfa; }
   .section { padding: 60px 0; }
   .scene-frame iframe { height: 280px; }
   nav { flex-direction: column; gap: 12px; }
+  .nav-links {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  .nav-links a { padding: 8px 4px; }
   .arch-diagram { padding: 24px 16px; }
+}
+
+@media (max-width: 480px) {
+  .nav-links a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .features-grid { grid-template-columns: minmax(0, 1fr); }
+  .feature-card { padding: 24px 20px; }
 }
 </style>
 </head>
